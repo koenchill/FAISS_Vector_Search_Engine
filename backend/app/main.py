@@ -1,3 +1,5 @@
+import json
+import logging
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -9,7 +11,16 @@ from fastapi.responses import PlainTextResponse
 from .config import INDEX_DIR, MAX_CPU_THREADS, PERSIST_INDEXES
 from .engine import SearchEngine
 from .metrics import metrics
-from .schemas import HealthResponse, MetaResponse, SearchRequest, SearchResponse
+from .schemas import (
+    CorpusResponse,
+    HealthResponse,
+    MetaResponse,
+    ReindexResponse,
+    SearchRequest,
+    SearchResponse,
+)
+
+logger = logging.getLogger("faiss.search")
 
 engine: SearchEngine | None = None
 
@@ -105,10 +116,39 @@ def search(req: SearchRequest) -> SearchResponse:
 
     latency_ms = round((time.perf_counter() - started) * 1000, 2)
     metrics.observe(req.index_name, latency_ms, ok=ok)
+    logger.info(
+        json.dumps(
+            {
+                "event": "search",
+                "query": req.query,
+                "category": req.category,
+                "index_name": req.index_name,
+                "results_count": len(results),
+                "latency_ms": latency_ms,
+            }
+        )
+    )
     return SearchResponse(
         query=req.query,
         latency_ms=latency_ms,
         results_count=len(results),
         index_name=req.index_name,
         results=results.to_dict(orient="records"),
+    )
+
+
+@app.get("/corpus", response_model=CorpusResponse)
+def list_corpus() -> CorpusResponse:
+    current = _engine()
+    documents = current.documents()
+    return CorpusResponse(count=len(documents), documents=documents)
+
+
+@app.post("/reindex", response_model=ReindexResponse)
+def reindex() -> ReindexResponse:
+    current = _engine()
+    count = current.rebuild()
+    return ReindexResponse(
+        indexed_vectors=count,
+        index_source="disk" if current.loaded_from_disk else "memory",
     )

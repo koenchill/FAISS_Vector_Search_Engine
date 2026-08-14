@@ -103,6 +103,12 @@ Phased plan: [docs/PHASED_IMPLEMENTATION.md](docs/PHASED_IMPLEMENTATION.md)
 - [x] Phase 11: expanded review corpus
 - [x] Phase 12: nginx rate limit and query validation
 - [x] Phase 13: Crossplane scaffold and provenance workflow
+- [x] Phase 14: Helm NetworkPolicy, HPA, and securityContext
+- [x] Phase 15: FAISS search Prometheus/Grafana
+- [x] Phase 16: corpus list and reindex API
+- [x] Phase 17: Terraform remote state and Karpenter NodePool
+- [x] Phase 18: benchmark CLI
+- [x] Phase 19: structured search logs and Slack alert script
 
 ## License
 

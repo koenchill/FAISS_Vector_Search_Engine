@@ -59,3 +59,13 @@ class MetaResponse(BaseModel):
     dimensions: int
     default_index: str
     indexes: list[str]
+
+
+class CorpusResponse(BaseModel):
+    count: int
+    documents: list[dict[str, Any]]
+
+
+class ReindexResponse(BaseModel):
+    indexed_vectors: int
+    index_source: str

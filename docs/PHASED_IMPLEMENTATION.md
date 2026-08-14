@@ -92,3 +92,40 @@ Browser → nginx :8080
 - Manual in-toto/provenance workflow
 
 **Checkpoint:** files exist and contain no cloud secrets.
+
+## Phase 14 — Helm production hardening (done)
+
+- NetworkPolicy, HPA, PodDisruptionBudget, and non-root securityContext
+
+**Checkpoint:** Helm policy templates include those kinds.
+
+## Phase 15 — FAISS search monitoring (done)
+
+- PrometheusRule and Grafana dashboard for `faiss_search_*` metrics
+
+**Checkpoint:** monitoring manifests reference search counters.
+
+## Phase 16 — Corpus and reindex API (done)
+
+- `GET /corpus` and `POST /reindex`
+
+**Checkpoint:** API tests list documents and rebuild indexes.
+
+## Phase 17 — Terraform remote state and Karpenter NodePool (done)
+
+- S3 backend, bootstrap stack, and Karpenter NodePool/EC2NodeClass
+
+**Checkpoint:** files exist and contain no cloud keys.
+
+## Phase 18 — Benchmark CLI (done)
+
+- `scripts/benchmark.py` and `app.benchmark.run_benchmark`
+
+**Checkpoint:** benchmark tests return per-index latency/QPS.
+
+## Phase 19 — Structured logs and Slack alert script (done)
+
+- JSON search logs
+- `scripts/test-slack-alert.sh`
+
+**Checkpoint:** slack script posts to Alertmanager; search path logs JSON.
