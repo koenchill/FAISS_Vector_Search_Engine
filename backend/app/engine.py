@@ -75,6 +75,23 @@ class SearchEngine:
 
         self.default_index = DEFAULT_INDEX if DEFAULT_INDEX in self.indexes else "flat"
 
+    def documents(self) -> list[dict]:
+        return self.corpus.to_dict(orient="records")
+
+    def rebuild(self) -> int:
+        embeddings = np.asarray(
+            self.encoder.encode(self.corpus["text"].tolist(), show_progress_bar=False),
+            dtype=np.float32,
+        )
+        faiss.normalize_L2(embeddings)
+        self.embeddings = embeddings
+        self.dimensions = int(embeddings.shape[1])
+        self.indexes = self._build_indexes(embeddings)
+        self.loaded_from_disk = False
+        if self.persist:
+            self.save(self.index_dir, corpus_fingerprint(self.corpus, self.encoder_id))
+        return int(self.indexes["flat"].ntotal)
+
     def _build_indexes(self, embeddings: np.ndarray) -> dict[str, faiss.IndexIDMap]:
         doc_ids = self.corpus["doc_id"].values.astype(np.int64)
         dim = embeddings.shape[1]
