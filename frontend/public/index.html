@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAISS Vector Search Engine</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <p class="eyebrow">FAISS · Sentence Transformers</p>
+      <h1>Vector Search Engine</h1>
+      <p class="lede">Semantic retrieval over a demo review corpus. The browser talks to nginx; nginx proxies <code>/api</code> to FastAPI. Optional Gradio UI: <a href="/ui/">/ui</a>.</p>
+      <p id="health" class="health">Checking API…</p>
+    </header>
+
+    <section class="panel">
+      <label for="query">Search query</label>
+      <textarea id="query" rows="3" placeholder="e.g. lost baggage and delayed flight"></textarea>
+
+      <div class="grid">
+        <label>
+          Category
+          <select id="category"></select>
+        </label>
+        <label>
+          Minimum rating
+          <input id="min-rating" type="number" min="1" max="5" step="0.5" value="1" />
+        </label>
+        <label>
+          Minimum year
+          <input id="min-year" type="number" min="2020" max="2026" step="1" value="2020" />
+        </label>
+        <label>
+          Top-K
+          <input id="top-k" type="number" min="1" max="8" step="1" value="3" />
+        </label>
+        <label>
+          Index
+          <select id="index-name"></select>
+        </label>
+      </div>
+
+      <button id="search-btn" type="button">Search</button>
+      <p id="metrics" class="metrics">Ready</p>
+    </section>
+
+    <section class="panel">
+      <h2>Results</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Score</th>
+              <th>Category</th>
+              <th>Rating</th>
+              <th>Year</th>
+              <th>Text</th>
+            </tr>
+          </thead>
+          <tbody id="results">
+            <tr><td colspan="6">Run a query to retrieve documents.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

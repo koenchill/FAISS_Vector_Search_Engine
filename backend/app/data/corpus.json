@@ -1,0 +1,58 @@
+[
+  {
+    "doc_id": 0,
+    "text": "The movie was great and everyone enjoyed the fight scene",
+    "category": "Entertainment",
+    "rating": 4.5,
+    "year": 2023
+  },
+  {
+    "doc_id": 1,
+    "text": "The movie tried to bring out something most directors fail at",
+    "category": "Entertainment",
+    "rating": 4.0,
+    "year": 2021
+  },
+  {
+    "doc_id": 2,
+    "text": "The movie was really sad and there was no warning for violence",
+    "category": "Entertainment",
+    "rating": 2.0,
+    "year": 2022
+  },
+  {
+    "doc_id": 3,
+    "text": "The hotel staff was very irresponsible they lost my baggage",
+    "category": "Travel",
+    "rating": 1.5,
+    "year": 2023
+  },
+  {
+    "doc_id": 4,
+    "text": "Flight was delayed for three hours and baggage claims were lost",
+    "category": "Travel",
+    "rating": 2.0,
+    "year": 2024
+  },
+  {
+    "doc_id": 5,
+    "text": "The restaurant had incredible food and friendly waitstaff",
+    "category": "Food",
+    "rating": 4.8,
+    "year": 2024
+  },
+  {
+    "doc_id": 6,
+    "text": "Airline customer service was unhelpful regarding refund requests",
+    "category": "Travel",
+    "rating": 1.8,
+    "year": 2023
+  },
+  {
+    "doc_id": 7,
+    "text": "An outstanding cinematic experience with brilliant cinematography",
+    "category": "Entertainment",
+    "rating": 4.9,
+    "year": 2024
+  }
+]

@@ -1,25 +1,82 @@
 # FAISS Vector Search Engine
 
-Colab notebook that builds a small semantic search engine with Sentence Transformers and FAISS, then layers on a Gradio UI, FastAPI service, and deployment/security artifacts.
+Semantic search over a small review corpus. The browser hits nginx; nginx serves the frontend and proxies `/api` to FastAPI + FAISS.
 
-## What it does
-
-- Embeds a demo review corpus with `all-MiniLM-L6-v2` (384-d, L2-normalized)
-- Builds three FAISS indexes: exact `IndexFlatIP`, approximate `IndexIVFFlat`, and compressed `IndexHNSWPQ`
-- Retrieves results with metadata filters (category, rating, year) via `IDSelectorArray`
-- Benchmarks latency/QPS and exports CSV/JSON metrics
-- Serves search through Gradio and an in-notebook FastAPI `/health` + `/search` API
-
-Later cells write Docker, Helm, Kyverno, Falco, monitoring, Terraform/EKS/Karpenter, Crossplane, and GitHub Actions files when the notebook is executed.
-
-## Run locally
-
-```bash
-pip install faiss-cpu sentence-transformers gradio fastapi uvicorn pydantic pandas numpy matplotlib seaborn scikit-learn
-jupyter notebook FAISS_Vector_Search_Engine_Notebook.ipynb
+```text
+Browser
+   │
+   ▼
+nginx :8080
+   ├── /        → frontend/public  (static UI)
+   ├── /ui/     → frontend Gradio
+   └── /api/    → backend FastAPI :8000
+                    └── SentenceTransformer + FAISS indexes
 ```
 
-Or open the notebook in Google Colab and run the cells in order.
+## Golden-path layout
+
+```text
+backend/                 FastAPI search service
+  app/main.py            /health /meta /search
+  app/engine.py          embeddings, FAISS indexes, metadata filters
+  app/data/corpus.json   demo documents
+  Dockerfile
+frontend/                UIs that call the API
+  public/                static site served by nginx
+  app.py                 Gradio client
+  Dockerfile
+nginx/nginx.conf         reverse proxy
+notebooks/               original Colab notebook
+docker-compose.yml       local golden path
+```
+
+## Run with Docker (recommended)
+
+```bash
+docker compose up --build
+```
+
+Then open:
+
+- http://localhost:8080 — static search UI
+- http://localhost:8080/ui/ — Gradio UI
+- http://localhost:8080/api/health — API health
+- http://localhost:8080/api/docs — OpenAPI docs
+
+First backend start downloads `all-MiniLM-L6-v2` during the image build.
+
+## Run locally without Docker
+
+Terminal 1:
+
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+Terminal 2 (Gradio):
+
+```bash
+cd frontend
+pip install -r requirements.txt
+set BACKEND_URL=http://localhost:8000
+python app.py
+```
+
+The static UI expects `/api` on the same origin, so use nginx or Docker for that path.
+
+## Activity checklist
+
+- [x] Review notebook and split UI from search API
+- [x] Create `backend/` FastAPI service with FAISS retrieval
+- [x] Create `frontend/` static UI + Gradio client
+- [x] Add `nginx/` reverse proxy linking `/`, `/ui/`, and `/api/`
+- [x] Add `docker-compose.yml` golden path
+- [x] Commit and push the layout to `dev`
+- [ ] Extract Helm/Terraform/Kyverno cells from the notebook into `infra/`
+- [ ] Replace the 8-document demo corpus with a real dataset
+- [ ] Persist FAISS indexes instead of rebuilding on every start
 
 ## License
 
