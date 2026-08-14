@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kyverno-grafana-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  kyverno-dashboard.json: |
+    {
+      "editable": true,
+      "title": "Kyverno Policy & Security Dashboard",
+      "uid": "kyverno-security-overview",
+      "tags": ["kyverno", "security", "kubernetes"],
+      "schemaVersion": 38,
+      "refresh": "10s",
+      "panels": [
+        {
+          "id": 1,
+          "title": "Kyverno Policy Results",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+          "targets": [
+            {
+              "expr": "sum by (policy_execution_result) (rate(kyverno_policy_results_total[5m]))",
+              "legendFormat": "{{policy_execution_result}}"
+            }
+          ]
+        }
+      ]
+    }

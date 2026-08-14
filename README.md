@@ -45,6 +45,12 @@ Then open:
 
 First backend start downloads `all-MiniLM-L6-v2` during the image build.
 
+Smoke test after the stack is up:
+
+```bash
+python scripts/smoke_compose.py
+```
+
 ## Run locally without Docker
 
 Terminal 1:
@@ -66,6 +72,16 @@ python app.py
 
 The static UI expects `/api` on the same origin, so use nginx or Docker for that path.
 
+## Tests (Phase 1 checkpoint)
+
+```bash
+py -3.11 -m venv .venv
+.\.venv\Scripts\pip install faiss-cpu fastapi pydantic pandas numpy pytest httpx
+.\.venv\Scripts\python -m pytest
+```
+
+Phased plan: [docs/PHASED_IMPLEMENTATION.md](docs/PHASED_IMPLEMENTATION.md)
+
 ## Activity checklist
 
 - [x] Review notebook and split UI from search API
@@ -74,9 +90,19 @@ The static UI expects `/api` on the same origin, so use nginx or Docker for that
 - [x] Add `nginx/` reverse proxy linking `/`, `/ui/`, and `/api/`
 - [x] Add `docker-compose.yml` golden path
 - [x] Commit and push the layout to `dev`
-- [ ] Extract Helm/Terraform/Kyverno cells from the notebook into `infra/`
-- [ ] Replace the 8-document demo corpus with a real dataset
-- [ ] Persist FAISS indexes instead of rebuilding on every start
+- [x] Phase 1: injectable engine + pytest checkpoints
+- [x] Phase 2: persist FAISS indexes
+- [x] Phase 3: Docker compose smoke test
+- [x] Phase 4: CI workflow
+- [x] Phase 5: Helm chart for the same topology
+- [x] Phase 6: Kyverno, Falco, monitoring manifests
+- [x] Phase 7: Terraform scaffold and scan workflows
+- [x] Phase 8: search API Prometheus metrics
+- [x] Phase 9: Helm PVC and ServiceMonitor
+- [x] Phase 10: Trivy scan and CPU torch pin
+- [x] Phase 11: expanded review corpus
+- [x] Phase 12: nginx rate limit and query validation
+- [x] Phase 13: Crossplane scaffold and provenance workflow
 
 ## License
 

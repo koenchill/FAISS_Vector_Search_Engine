@@ -1,0 +1,26 @@
+apiVersion: pkg.crossplane.io/v1
+kind: Provider
+metadata:
+  name: provider-aws-eks
+spec:
+  package: xpkg.upbound.io/upbound/provider-aws-eks:v1.16.0
+---
+apiVersion: eks.aws.upbound.io/v1beta1
+kind: Cluster
+metadata:
+  name: faiss-search-engine
+spec:
+  forProvider:
+    region: us-east-1
+    version: "1.31"
+    roleArnRef:
+      name: faiss-eks-cluster-role
+    vpcConfig:
+      - endpointPrivateAccess: true
+        endpointPublicAccess: false
+        subnetIdRefs:
+          - name: faiss-private-a
+          - name: faiss-private-b
+          - name: faiss-private-c
+  providerConfigRef:
+    name: aws-provider

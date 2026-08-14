@@ -1,0 +1,110 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend
+    {{- include "faiss-search.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.backend.replicaCount }}
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.backend.servicePort }}
+          env:
+            - name: OMP_NUM_THREADS
+              value: {{ .Values.backend.env.ompNumThreads | quote }}
+            - name: EMBEDDING_MODEL
+              value: {{ .Values.backend.env.embeddingModel | quote }}
+            - name: DEFAULT_INDEX
+              value: {{ .Values.backend.env.defaultIndex | quote }}
+            - name: PERSIST_INDEXES
+              value: {{ .Values.backend.env.persistIndexes | quote }}
+            - name: INDEX_DIR
+              value: {{ .Values.backend.env.indexDir | quote }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.backend.servicePort }}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.backend.servicePort }}
+            initialDelaySeconds: 40
+            periodSeconds: 20
+          volumeMounts:
+            {{- if .Values.backend.persistence.enabled }}
+            - name: indexes
+              mountPath: {{ .Values.backend.env.indexDir }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}
+      {{- if .Values.backend.persistence.enabled }}
+      volumes:
+        - name: indexes
+          persistentVolumeClaim:
+            claimName: backend-indexes
+      {{- end }}
+{{- if .Values.backend.persistence.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backend-indexes
+  labels:
+    app: backend
+    {{- include "faiss-search.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.backend.persistence.size }}
+  {{- if .Values.backend.persistence.storageClass }}
+  storageClassName: {{ .Values.backend.persistence.storageClass | quote }}
+  {{- end }}
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  labels:
+    app: backend
+    {{- include "faiss-search.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: backend
+  ports:
+    - name: http
+      port: {{ .Values.backend.servicePort }}
+      targetPort: {{ .Values.backend.servicePort }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: backend
+  labels:
+    app: backend
+    release: prometheus
+    {{- include "faiss-search.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app: backend
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

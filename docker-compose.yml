@@ -8,6 +8,10 @@ services:
       OMP_NUM_THREADS: "4"
       EMBEDDING_MODEL: all-MiniLM-L6-v2
       DEFAULT_INDEX: flat
+      PERSIST_INDEXES: "true"
+      INDEX_DIR: /app/app/data/indexes
+    volumes:
+      - faiss-indexes:/app/app/data/indexes
     expose:
       - "8000"
     healthcheck:
@@ -15,7 +19,7 @@ services:
       interval: 20s
       timeout: 5s
       retries: 8
-      start_period: 45s
+      start_period: 90s
     restart: unless-stopped
 
   frontend:
@@ -36,13 +40,13 @@ services:
     restart: unless-stopped
 
   nginx:
-    image: nginx:1.27-alpine
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    image: faiss-nginx:local
     container_name: faiss-nginx
     ports:
       - "8080:80"
-    volumes:
-      - ./frontend/public:/usr/share/nginx/html:ro
-      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - backend
       - frontend
@@ -52,3 +56,6 @@ services:
       timeout: 3s
       retries: 5
     restart: unless-stopped
+
+volumes:
+  faiss-indexes:

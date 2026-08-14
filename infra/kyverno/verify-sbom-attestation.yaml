@@ -1,0 +1,30 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-sbom-attestation
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: verify-cyclonedx-sbom
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/koenchill/*"
+          mutateDigest: true
+          attestors:
+            - count: 1
+              entries:
+                - keyless:
+                    issuer: "https://token.actions.githubusercontent.com"
+                    subjectRegexp: "https://github.com/koenchill/.*"
+          attestations:
+            - predicateType: "https://cyclonedx.org/schema/3.0.1"
+              conditions:
+                all:
+                  - key: "{{ length(predicate.components) }}"
+                    operator: GreaterThan
+                    value: 0

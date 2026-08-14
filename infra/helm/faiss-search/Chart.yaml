@@ -1,0 +1,6 @@
+apiVersion: v2
+name: faiss-search
+description: Golden-path Helm chart for FAISS frontend, backend, and nginx
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

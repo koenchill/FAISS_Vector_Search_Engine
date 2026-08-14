@@ -1,11 +1,14 @@
 import time
+import uuid
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
 
-from .config import MAX_CPU_THREADS
+from .config import INDEX_DIR, MAX_CPU_THREADS, PERSIST_INDEXES
 from .engine import SearchEngine
+from .metrics import metrics
 from .schemas import HealthResponse, MetaResponse, SearchRequest, SearchResponse
 
 engine: SearchEngine | None = None
@@ -14,8 +17,12 @@ engine: SearchEngine | None = None
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     global engine
-    engine = SearchEngine()
+    owned = engine is None
+    if owned:
+        engine = SearchEngine(index_dir=INDEX_DIR, persist=PERSIST_INDEXES)
     yield
+    if owned:
+        engine = None
 
 
 app = FastAPI(
@@ -32,6 +39,14 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def add_request_id(request: Request, call_next):
+    request_id = request.headers.get("x-request-id") or uuid.uuid4().hex
+    response = await call_next(request)
+    response.headers["x-request-id"] = request_id
+    return response
+
+
 def _engine() -> SearchEngine:
     if engine is None:
         raise HTTPException(status_code=503, detail="Search engine is not ready")
@@ -46,6 +61,7 @@ def health_check() -> HealthResponse:
         indexed_vectors=int(current.indexes["flat"].ntotal),
         dimensions=current.dimensions,
         indexes=list(current.indexes),
+        index_source="disk" if current.loaded_from_disk else "memory",
     )
 
 
@@ -62,10 +78,16 @@ def meta() -> MetaResponse:
     )
 
 
+@app.get("/metrics", response_class=PlainTextResponse)
+def prometheus_metrics() -> str:
+    return metrics.render()
+
+
 @app.post("/search", response_model=SearchResponse)
 def search(req: SearchRequest) -> SearchResponse:
     current = _engine()
     started = time.perf_counter()
+    ok = True
     try:
         results = current.search(
             query=req.query,
@@ -77,11 +99,15 @@ def search(req: SearchRequest) -> SearchResponse:
             index_name=req.index_name,
         )
     except ValueError as exc:
+        ok = False
+        metrics.observe(req.index_name, (time.perf_counter() - started) * 1000, ok=False)
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    latency_ms = round((time.perf_counter() - started) * 1000, 2)
+    metrics.observe(req.index_name, latency_ms, ok=ok)
     return SearchResponse(
         query=req.query,
-        latency_ms=round((time.perf_counter() - started) * 1000, 2),
+        latency_ms=latency_ms,
         results_count=len(results),
         index_name=req.index_name,
         results=results.to_dict(orient="records"),

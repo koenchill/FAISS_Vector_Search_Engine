@@ -54,5 +54,61 @@
     "category": "Entertainment",
     "rating": 4.9,
     "year": 2024
+  },
+  {
+    "doc_id": 8,
+    "text": "The beach resort had clean rooms and helpful baggage service",
+    "category": "Travel",
+    "rating": 4.6,
+    "year": 2024
+  },
+  {
+    "doc_id": 9,
+    "text": "Coffee was burnt and the restaurant kitchen felt unclean",
+    "category": "Food",
+    "rating": 1.7,
+    "year": 2023
+  },
+  {
+    "doc_id": 10,
+    "text": "The laptop battery lasted all day and customer service was excellent",
+    "category": "Tech",
+    "rating": 4.7,
+    "year": 2024
+  },
+  {
+    "doc_id": 11,
+    "text": "Laptop overheated during flight and the battery died in an hour",
+    "category": "Tech",
+    "rating": 2.1,
+    "year": 2023
+  },
+  {
+    "doc_id": 12,
+    "text": "A quiet hotel near the beach with reliable airport shuttle service",
+    "category": "Travel",
+    "rating": 4.2,
+    "year": 2025
+  },
+  {
+    "doc_id": 13,
+    "text": "The sequel had no fight scene and the movie felt unfinished",
+    "category": "Entertainment",
+    "rating": 2.4,
+    "year": 2025
+  },
+  {
+    "doc_id": 14,
+    "text": "Friendly waitstaff brought great coffee and seasonal food specials",
+    "category": "Food",
+    "rating": 4.4,
+    "year": 2025
+  },
+  {
+    "doc_id": 15,
+    "text": "Refund for the damaged laptop was processed after one service call",
+    "category": "Tech",
+    "rating": 3.8,
+    "year": 2025
   }
 ]
