@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local notebook artifacts
+benchmark_results/
+model_cache/
+
+# OS
+.DS_Store
+Thumbs.db
