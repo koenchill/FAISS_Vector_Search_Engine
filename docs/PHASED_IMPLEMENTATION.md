@@ -51,3 +51,44 @@ Browser → nginx :8080
 - tfsec, checkov, and manual terraform validate workflows
 
 **Checkpoint:** terraform files exist; scans are path-filtered and do not apply infrastructure.
+
+## Phase 8 — Search API metrics (done)
+
+- `GET /metrics` exposes Prometheus counters for search volume, errors, and latency
+- Every response includes `x-request-id`
+
+**Checkpoint:** pytest covers `/metrics` after a Travel search.
+
+## Phase 9 — Helm PVC and ServiceMonitor (done)
+
+- Backend indexes mount a PVC
+- ServiceMonitor scrapes `/metrics`
+
+**Checkpoint:** Helm templates include `PersistentVolumeClaim` and `ServiceMonitor`.
+
+## Phase 10 — Supply-chain scan and CPU torch (done)
+
+- Backend image installs CPU torch before Sentence Transformers
+- Trivy filesystem scan runs on push/PR
+
+**Checkpoint:** Dockerfile contains the CPU wheel index; `trivy-fs.yml` exists.
+
+## Phase 11 — Expanded corpus (done)
+
+- 16 review documents across Entertainment, Travel, Food, and Tech
+
+**Checkpoint:** Tech queries stay in Tech; health count matches corpus size.
+
+## Phase 12 — Edge hardening (done)
+
+- nginx rate-limits `/api/`
+- Empty search queries return 422
+
+**Checkpoint:** nginx conf has `limit_req`; API tests reject blank queries.
+
+## Phase 13 — Crossplane and provenance (done)
+
+- `infra/crossplane/crossplane-eks.yaml` scaffold
+- Manual in-toto/provenance workflow
+
+**Checkpoint:** files exist and contain no cloud secrets.

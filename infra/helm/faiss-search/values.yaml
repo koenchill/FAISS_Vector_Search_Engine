@@ -11,6 +11,10 @@ backend:
     defaultIndex: flat
     persistIndexes: "true"
     indexDir: /app/app/data/indexes
+  persistence:
+    enabled: true
+    size: 2Gi
+    storageClass: ""
   resources:
     requests:
       cpu: 250m

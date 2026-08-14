@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_nginx_routes_frontend_and_api():
     conf = (ROOT / "nginx" / "nginx.conf").read_text(encoding="utf-8")
     assert "location /api/" in conf
+    assert "limit_req zone=api" in conf
     assert "proxy_pass http://backend:8000/" in conf
     assert "location /ui/" in conf
     assert "proxy_pass http://frontend:7860/" in conf

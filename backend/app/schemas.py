@@ -1,6 +1,6 @@
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .config import MAX_CPU_THREADS
 
@@ -19,13 +19,21 @@ class SearchRequest(BaseModel):
         }
     )
 
-    query: str
+    query: str = Field(..., min_length=1)
     category: str = "All"
     min_rating: float = Field(1.0, ge=1.0, le=5.0)
     min_year: int = Field(2020, ge=2000, le=2100)
     top_k: int = Field(3, ge=1, le=10)
     num_threads: int | None = Field(default=None, ge=1, le=MAX_CPU_THREADS)
     index_name: str = "flat"
+
+    @field_validator("query")
+    @classmethod
+    def query_not_blank(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("query must not be empty")
+        return cleaned
 
 
 class SearchResponse(BaseModel):

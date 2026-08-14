@@ -20,8 +20,9 @@ def test_category_filter_excludes_other_domains(engine: SearchEngine):
 
 
 def test_rating_filter_drops_low_scores(engine: SearchEngine):
-    results = engine.search("baggage flight", category="Travel", min_rating=4.0, top_k=5)
-    assert results.empty
+    high = engine.search("baggage flight", category="Travel", min_rating=4.0, top_k=5)
+    assert not high.empty
+    assert (high["Rating"] >= 4.0).all()
     results = engine.search("baggage flight", category="Travel", min_rating=1.0, top_k=5)
     assert not results.empty
     assert (results["Rating"] >= 1.0).all()
@@ -48,3 +49,9 @@ def test_empty_metadata_match_returns_typed_frame(engine: SearchEngine):
 def test_ivf_index_returns_results(engine: SearchEngine):
     results = engine.search("lost baggage", index_name="ivf", top_k=2)
     assert not results.empty
+
+
+def test_tech_query_stays_in_tech(engine: SearchEngine):
+    results = engine.search("laptop battery service", category="Tech", top_k=3)
+    assert not results.empty
+    assert set(results["Category"]) == {"Tech"}

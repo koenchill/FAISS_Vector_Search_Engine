@@ -97,6 +97,12 @@ Phased plan: [docs/PHASED_IMPLEMENTATION.md](docs/PHASED_IMPLEMENTATION.md)
 - [x] Phase 5: Helm chart for the same topology
 - [x] Phase 6: Kyverno, Falco, monitoring manifests
 - [x] Phase 7: Terraform scaffold and scan workflows
+- [x] Phase 8: search API Prometheus metrics
+- [x] Phase 9: Helm PVC and ServiceMonitor
+- [x] Phase 10: Trivy scan and CPU torch pin
+- [x] Phase 11: expanded review corpus
+- [x] Phase 12: nginx rate limit and query validation
+- [x] Phase 13: Crossplane scaffold and provenance workflow
 
 ## License
 

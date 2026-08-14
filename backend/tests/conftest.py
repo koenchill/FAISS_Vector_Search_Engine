@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.engine import SearchEngine, load_corpus
 from app.main import app
+from app.metrics import metrics
 import app.main as main
 
 
@@ -22,6 +23,12 @@ class KeywordEncoder:
         "airline",
         "cinematic",
         "service",
+        "laptop",
+        "battery",
+        "coffee",
+        "beach",
+        "resort",
+        "refund",
     ]
 
     def encode(self, texts: list[str], show_progress_bar: bool = False) -> np.ndarray:
@@ -54,6 +61,10 @@ def engine(corpus: pd.DataFrame) -> SearchEngine:
 @pytest.fixture
 def client(engine: SearchEngine):
     main.engine = engine
+    metrics.search_total = 0
+    metrics.search_errors = 0
+    metrics.search_latency_ms_sum = 0.0
+    metrics.by_index.clear()
     with TestClient(app) as test_client:
         yield test_client
     main.engine = None

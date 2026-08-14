@@ -1,0 +1,18 @@
+name: in-toto attestation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  attest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate source attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: README.md
