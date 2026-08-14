@@ -30,4 +30,4 @@ def test_compose_wires_three_services():
     for name in ("backend:", "frontend:", "nginx:"):
         assert name in compose
     assert "8080:80" in compose
-    assert "./frontend/public:/usr/share/nginx/html:ro" in compose
+    assert "dockerfile: nginx/Dockerfile" in compose

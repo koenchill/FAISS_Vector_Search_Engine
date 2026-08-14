@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: falco-custom-rules
+  namespace: falco
+  labels:
+    app.kubernetes.io/name: falco
+    app.kubernetes.io/component: runtime-security
+data:
+  custom-rules.yaml: |-
+    - rule: Terminal Shell Spawned in FAISS Vector Search Container
+      desc: Detect an interactive terminal shell started inside the FAISS service container
+      condition: >-
+        spawned_process
+        and container
+        and shell_procs
+        and proc.tty != 0
+        and container.image.repository = "ghcr.io/koenchill/faiss-backend"
+      output: >-
+        Interactive shell started in FAISS container
+        | user=%user.name
+        process=%proc.name
+        command=%proc.cmdline
+        container_name=%container.name
+        pod=%k8s.pod.name
+        namespace=%k8s.ns.name
+      priority: WARNING
+      tags:
+        - container
+        - kubernetes
+        - mitre_execution
+        - T1059

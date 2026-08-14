@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kyverno-alert-rules
+  namespace: kyverno
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: kyverno.rules
+      rules:
+        - alert: KyvernoPolicyAdmissionBlocked
+          expr: |
+            increase(kyverno_policy_results_total{policy_execution_result="fail", policy_validation_mode="enforce"}[5m]) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Kyverno blocked a resource in namespace '{{ $labels.resource_namespace }}'"
+        - alert: KyvernoHighBlockRateSpike
+          expr: |
+            sum(rate(kyverno_policy_results_total{policy_execution_result="fail", policy_validation_mode="enforce"}[5m])) * 300 > 10
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: High rate of Kyverno policy enforcement blocks detected

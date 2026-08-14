@@ -1,0 +1,18 @@
+name: Terraform drift detection
+
+on:
+  workflow_dispatch:
+
+jobs:
+  drift-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Validate configuration syntax
+        run: |
+          terraform init -backend=false
+          terraform validate

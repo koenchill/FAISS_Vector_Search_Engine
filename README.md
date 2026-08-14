@@ -45,6 +45,12 @@ Then open:
 
 First backend start downloads `all-MiniLM-L6-v2` during the image build.
 
+Smoke test after the stack is up:
+
+```bash
+python scripts/smoke_compose.py
+```
+
 ## Run locally without Docker
 
 Terminal 1:
@@ -86,10 +92,11 @@ Phased plan: [docs/PHASED_IMPLEMENTATION.md](docs/PHASED_IMPLEMENTATION.md)
 - [x] Commit and push the layout to `dev`
 - [x] Phase 1: injectable engine + pytest checkpoints
 - [x] Phase 2: persist FAISS indexes
-- [ ] Phase 3: Docker compose smoke test
-- [ ] Phase 4: CI workflow
-- [ ] Phase 5: Helm chart for the same topology
-- [ ] Phase 6: extract remaining notebook infra
+- [x] Phase 3: Docker compose smoke test
+- [x] Phase 4: CI workflow
+- [x] Phase 5: Helm chart for the same topology
+- [x] Phase 6: Kyverno, Falco, monitoring manifests
+- [x] Phase 7: Terraform scaffold and scan workflows
 
 ## License
 

@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ include "faiss-search.name" . }}-test-connection"
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": hook-succeeded
+spec:
+  restartPolicy: Never
+  containers:
+    - name: curl
+      image: curlimages/curl:8.5.0
+      command: ["sh", "-c"]
+      args:
+        - |
+          set -e
+          curl --fail -s http://nginx/nginx-health
+          curl --fail -s http://nginx/api/health
+          curl --fail -s -X POST http://nginx/api/search \
+            -H 'Content-Type: application/json' \
+            -d '{"query":"lost baggage handling","category":"Travel","top_k":2}'

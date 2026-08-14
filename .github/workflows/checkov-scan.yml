@@ -1,0 +1,26 @@
+name: checkov
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - "infra/terraform/**"
+      - "infra/helm/**"
+      - ".github/workflows/checkov-scan.yml"
+  pull_request:
+    branches: [main, dev]
+    paths:
+      - "infra/terraform/**"
+      - "infra/helm/**"
+      - ".github/workflows/checkov-scan.yml"
+
+jobs:
+  checkov:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: infra
+          soft_fail: true
+          skip_check: CKV_GHA_7

@@ -1,0 +1,61 @@
+backend:
+  replicaCount: 1
+  image:
+    repository: faiss-backend
+    tag: local
+    pullPolicy: IfNotPresent
+  servicePort: 8000
+  env:
+    ompNumThreads: "4"
+    embeddingModel: all-MiniLM-L6-v2
+    defaultIndex: flat
+    persistIndexes: "true"
+    indexDir: /app/app/data/indexes
+  resources:
+    requests:
+      cpu: 250m
+      memory: 1Gi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+
+frontend:
+  replicaCount: 1
+  image:
+    repository: faiss-frontend
+    tag: local
+    pullPolicy: IfNotPresent
+  servicePort: 7860
+  env:
+    backendUrl: http://backend:8000
+    rootPath: /ui
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+nginx:
+  replicaCount: 1
+  image:
+    repository: faiss-nginx
+    tag: local
+    pullPolicy: IfNotPresent
+  servicePort: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+ingress:
+  enabled: true
+  className: nginx
+  host: search.example.com
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
