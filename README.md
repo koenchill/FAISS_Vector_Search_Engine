@@ -66,6 +66,16 @@ python app.py
 
 The static UI expects `/api` on the same origin, so use nginx or Docker for that path.
 
+## Tests (Phase 1 checkpoint)
+
+```bash
+py -3.11 -m venv .venv
+.\.venv\Scripts\pip install faiss-cpu fastapi pydantic pandas numpy pytest httpx
+.\.venv\Scripts\python -m pytest
+```
+
+Phased plan: [docs/PHASED_IMPLEMENTATION.md](docs/PHASED_IMPLEMENTATION.md)
+
 ## Activity checklist
 
 - [x] Review notebook and split UI from search API
@@ -74,9 +84,12 @@ The static UI expects `/api` on the same origin, so use nginx or Docker for that
 - [x] Add `nginx/` reverse proxy linking `/`, `/ui/`, and `/api/`
 - [x] Add `docker-compose.yml` golden path
 - [x] Commit and push the layout to `dev`
-- [ ] Extract Helm/Terraform/Kyverno cells from the notebook into `infra/`
-- [ ] Replace the 8-document demo corpus with a real dataset
-- [ ] Persist FAISS indexes instead of rebuilding on every start
+- [x] Phase 1: injectable engine + pytest checkpoints
+- [x] Phase 2: persist FAISS indexes
+- [ ] Phase 3: Docker compose smoke test
+- [ ] Phase 4: CI workflow
+- [ ] Phase 5: Helm chart for the same topology
+- [ ] Phase 6: extract remaining notebook infra
 
 ## License
 

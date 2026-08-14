@@ -41,6 +41,7 @@ class HealthResponse(BaseModel):
     indexed_vectors: int
     dimensions: int
     indexes: list[str]
+    index_source: str
 
 
 class MetaResponse(BaseModel):

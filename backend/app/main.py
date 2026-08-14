@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from .config import MAX_CPU_THREADS
+from .config import INDEX_DIR, MAX_CPU_THREADS, PERSIST_INDEXES
 from .engine import SearchEngine
 from .schemas import HealthResponse, MetaResponse, SearchRequest, SearchResponse
 
@@ -14,8 +14,12 @@ engine: SearchEngine | None = None
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     global engine
-    engine = SearchEngine()
+    owned = engine is None
+    if owned:
+        engine = SearchEngine(index_dir=INDEX_DIR, persist=PERSIST_INDEXES)
     yield
+    if owned:
+        engine = None
 
 
 app = FastAPI(
@@ -46,6 +50,7 @@ def health_check() -> HealthResponse:
         indexed_vectors=int(current.indexes["flat"].ntotal),
         dimensions=current.dimensions,
         indexes=list(current.indexes),
+        index_source="disk" if current.loaded_from_disk else "memory",
     )
 
 
